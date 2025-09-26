@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulyator</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- AOS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+  <!-- Style -->
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Dekor fon rasmi -->
+  <div class="bg-decor" aria-hidden>
+    <img class="one" src="https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1200&q=60" alt=""/>
+    <img class="two" src="https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=60" alt=""/>
+  </div>
+
+  <!-- Kalkulyator -->
+  <main class="calc-wrap" data-aos="zoom-in" data-aos-duration="800">
+    <div class="screen">
+      <div class="expr" id="expression">0</div>
+      <div class="res" id="result">0</div>
+    </div>
+
+    <div class="keys">
+      <button class="key special" data-action="clear">C</button>
+      <button class="key special" data-action="back">⌫</button>
+      <button class="key special" data-action="percent">%</button>
+      <button class="key op" data-value="/">÷</button>
+
+      <button class="key" data-value="7">7</button>
+      <button class="key" data-value="8">8</button>
+      <button class="key" data-value="9">9</button>
+      <button class="key op" data-value="*">×</button>
+
+      <button class="key" data-value="4">4</button>
+      <button class="key" data-value="5">5</button>
+      <button class="key" data-value="6">6</button>
+      <button class="key op" data-value="-">−</button>
+
+      <button class="key" data-value="1">1</button>
+      <button class="key" data-value="2">2</button>
+      <button class="key" data-value="3">3</button>
+      <button class="key op" data-value="+">+</button>
+
+      <button class="key" data-value="0" style="grid-column: span 2;">0</button>
+      <button class="key" data-value=".">.</button>
+      <button class="key op" data-action="equals">=</button>
+    </div>
+
+    <div class="footer-note">✨ Assalomu alaykum!</div>
+  </main>
+
+  <!-- AOS script -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({ once: true });
+
+    // Kalkulyator mantiqi
+    const exprEl = document.getElementById('expression');
+    const resEl = document.getElementById('result');
+    let expr = '';
+    let lastAns = '0';
+
+    function updateScreen(){
+      exprEl.textContent = expr || '0';
+      try{
+        const safe = expr.replace(/[^0-9+\-*/.%() ]/g, '');
+        const value = safe ? Function('return (' + safe + ')')() : 0;
+        resEl.textContent = String(Number.isFinite(value) ? value : 'Error');
+      }catch(e){
+        resEl.textContent = 'Error';
+      }
+    }
+
+    function press(value){
+      if(value.match(/^[0-9.]$/) && expr === lastAns) expr = '';
+      expr += value;
+      updateScreen();
+    }
+    function clearAll(){ expr = ''; updateScreen(); }
+    function backspace(){ expr = expr.slice(0, -1); updateScreen(); }
+    function percent(){
+      try{
+        const safe = expr.replace(/[^0-9+\-*/.%() ]/g, '');
+        const value = safe ? Function('return (' + safe + ')')() : 0;
+        expr = String(value / 100);
+        lastAns = expr;
+        updateScreen();
+      }catch(e){ resEl.textContent='Error' }
+    }
+    function equals(){
+      try{
+        const safe = expr.replace(/[^0-9+\-*/.%() ]/g, '');
+        const value = safe ? Function('return (' + safe + ')')() : 0;
+        expr = String(value);
+        lastAns = expr;
+        updateScreen();
+      }catch(e){ resEl.textContent = 'Error' }
+    }
+
+    // Buttonlar
+    document.querySelectorAll('button.key').forEach(btn => {
+      btn.addEventListener('click', ()=>{
+        const v = btn.getAttribute('data-value');
+        const act = btn.getAttribute('data-action');
+        if(act === 'clear') clearAll();
+        else if(act === 'back') backspace();
+        else if(act === 'percent') percent();
+        else if(act === 'equals') equals();
+        else if(v) press(v);
+      });
+    });
+
+    // Klaviatura
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter') { equals(); e.preventDefault(); }
+      else if(e.key === 'Backspace') backspace();
+      else if(e.key === 'Escape') clearAll();
+      else if(e.key === '%') percent();
+      else if(e.key.match(/[0-9.+\-*/()]/)){
+        press(e.key);
+      }
+    });
+
+    updateScreen();
+  </script>
+</body>
+</html>
